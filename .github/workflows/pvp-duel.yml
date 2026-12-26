@@ -1,0 +1,24 @@
+name: pvp-duel
+
+on:
+  push:
+    paths:
+      - 'pvp_duel/**'
+      - '.github/workflows/pvp-duel.yml'
+
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - name: add Android target
+        run: rustup target add aarch64-linux-android
+      - name: build for Android phones
+        working-directory: pvp_duel
+        run: |
+          export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$ANDROID_NDK_LATEST_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android24-clang"
+          cargo build --release --target aarch64-linux-android
+      - uses: actions/upload-artifact@v7
+        with:
+          name: pvp_duel-android
+          path: pvp_duel/target/aarch64-linux-android/release/pvp_duel
